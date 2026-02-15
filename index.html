@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html" class="scroll-smooth" x-data="webApp()" :class="darkMode ? 'dark' : ''" :dir="lang === 'ar' ? 'rtl' : 'ltr'">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Ebram Fawzy | Art of Living Project</title>      
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"> 
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-gold': '#D4AF37',
+                        'brand-dark': '#051A17',
+                        'brand-emerald': '#0A2E28',
+                        'off-white': '#F8F8F5'
+                    },
+                    borderRadius: { 'luxury': '3.5rem' }
+                }
+            }
+        }
+    </script> 
+
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Cairo', sans-serif; transition: 0.5s all ease; }
+        .playfair { font-family: 'Playfair Display', serif; }
+
+        .island-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 40px;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+        }
+        .dark .island-card { background: rgba(10, 46, 40, 0.6); border-color: rgba(212, 175, 55, 0.2); }
+
+        .book-container { perspective: 1000px; cursor: pointer; }
+        .book-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%;
+            max-width: 260px; /* Scaled down slightly for mobile */
+            height: auto;
+            aspect-ratio: 2/3;
+        }
+        [dir="rtl"] .book-container:hover .book-3d { transform: rotateY(20deg) scale(1.02); }
+        [dir="ltr"] .book-container:hover .book-3d { transform: rotateY(-20deg) scale(1.02); }
+
+        .gradient-text {
+            background: linear-gradient(to right, #D4AF37, #C5A028);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .progress-bar { position: fixed; top: 0; left: 0; height: 5px; background: #D4AF37; z-index: 9999; width: 0%; transition: width 0.1s; }
+    </style>
+</head>
+<body class="bg-off-white dark:bg-brand-dark text-brand-dark dark:text-off-white overflow-x-hidden selection:bg-brand-gold selection:text-white">
+
+<div class="progress-bar" id="scrollBar"></div>
+
+<nav class="fixed w-full z-50 px-2 md:px-4 py-4 top-0 transition-all duration-300">
+    <div class="max-w-7xl mx-auto island-card py-3 px-4 md:px-8 flex justify-between items-center shadow-lg">
+        <div class="text-lg md:text-2xl font-black playfair tracking-tighter italic">
+            DR. <span class="text-brand-gold">EBRAM</span> FAWZY
+        </div>
+        
+        <div class="hidden lg:flex gap-8 font-bold text-xs uppercase tracking-widest">
+            <a href="#about" class="hover:text-brand-gold transition" x-text="t[lang].navPath"></a>
+            <a href="#pillars" class="hover:text-brand-gold transition" x-text="t[lang].navPillars"></a>
+            <a href="#library" class="hover:text-brand-gold transition" x-text="t[lang].navLibrary"></a>
+            <a href="#programs" class="hover:text-brand-gold transition" x-text="t[lang].navPrograms"></a>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+            <button @click="toggleTheme()" class="w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center hover:bg-brand-gold/10 transition">
+                <i class="fas" :class="darkMode ? 'fa-sun text-brand-gold' : 'fa-moon'"></i>
+            </button>
+            <button @click="toggleLang()" class="font-black text-[9px] md:text-[10px] border border-brand-gold/50 px-3 md:px-4 py-1.5 rounded-full hover:bg-brand-gold hover:text-white transition">
+                <span x-text="lang === 'ar' ? 'EN' : 'عربي'"></span>
+            </button>
+            <button @click="mobileMenu = !mobileMenu" class="lg:hidden text-brand-gold p-2">
+                <i class="fas" :class="mobileMenu ? 'fa-times' : 'fa-bars'"></i>
+            </button>
+        </div>
+    </div>
+
+    <div x-show="mobileMenu" x-cloak @click.away="mobileMenu = false" class="lg:hidden mt-2 island-card p-6 flex flex-col gap-4 text-center font-bold">
+        <a href="#about" @click="mobileMenu = false" x-text="t[lang].navPath"></a>
+        <a href="#pillars" @click="mobileMenu = false" x-text="t[lang].navPillars"></a>
+        <a href="#library" @click="mobileMenu = false" x-text="t[lang].navLibrary"></a>
+        <a href="#programs" @click="mobileMenu = false" x-text="t[lang].navPrograms"></a>
+    </div>
+</nav>
+
+<section class="min-h-screen flex items-center justify-center relative pt-32 pb-12 px-6 overflow-hidden">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div data-aos="fade-up" :class="lang === 'ar' ? 'text-right' : 'text-left'" class="order-2 lg:order-1">
+            <span class="inline-block bg-brand-gold/10 text-brand-gold px-5 py-2 rounded-full text-[9px] font-black uppercase tracking-[0.2em] mb-6 border border-brand-gold/20" x-text="t[lang].heroLabel"></span>
+            <h1 class="text-4xl md:text-6xl lg:text-8xl font-black mb-6 leading-[1.2] md:leading-[1.1]">
+                <span x-text="t[lang].heroTitle1"></span> <br> <span class="gradient-text" x-text="t[lang].heroTitle2"></span>
+            </h1>
+            <p class="text-base md:text-lg opacity-70 leading-relaxed max-w-xl mb-10 font-medium" x-text="t[lang].heroBio"></p>
+            <div class="flex flex-wrap gap-4">
+                <a href="https://wa.me/201008472837" class="w-full sm:w-auto text-center bg-brand-emerald dark:bg-brand-gold text-white dark:text-brand-dark px-10 py-4 rounded-full font-bold shadow-xl hover:shadow-2xl hover:-translate-y-1 transition duration-300" x-text="t[lang].btnConnect"></a>
+            </div>
+        </div>
+        <div class="relative group perspective-1000 order-1 lg:order-2" data-aos="zoom-in" data-aos-duration="1500">
+            <div class="absolute -inset-2 border border-brand-gold/30 rounded-[50px] rotate-3 group-hover:rotate-0 transition duration-700"></div>
+            <div class="relative w-full h-[350px] md:h-[550px] rounded-[40px] overflow-hidden shadow-2xl bg-brand-emerald/5 transition transform duration-500">
+                <img src="https://lh3.googleusercontent.com/d/1BJ8NslOmyuNia6zmMWG9IL8OacDH5ue7" class="w-full h-full object-cover filter brightness-[0.95]">
+                <div class="absolute bottom-4 right-4 md:bottom-8 md:right-8 bg-white/10 backdrop-blur-md p-4 md:p-6 rounded-2xl border border-white/20 shadow-lg">
+                    <p class="text-brand-gold font-black text-2xl md:text-3xl mb-1">+10</p>
+                    <p class="text-[8px] md:text-[9px] text-white uppercase font-bold tracking-widest" x-text="t[lang].stat1"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="py-20 md:py-32 px-6 container mx-auto">
+    <div class="grid lg:grid-cols-3 gap-6 md:gap-8">
+        <div class="island-card p-8 md:p-10 hover:-translate-y-2 transition duration-500" data-aos="fade-up">
+            <div class="w-12 h-12 md:w-14 md:h-14 bg-brand-gold/10 rounded-full flex items-center justify-center mb-6 md:mb-8 text-brand-gold text-xl md:text-2xl"><i class="fas fa-university"></i></div>
+            <h3 class="text-xl font-black mb-6" x-text="t[lang].academicH"></h3>
+            <ul class="space-y-4 opacity-70 text-sm font-bold leading-relaxed">
+                <li class="flex items-start gap-3"><i class="fas fa-check text-brand-gold mt-1"></i><span x-text="t[lang].q1"></span></li>
+                <li class="flex items-start gap-3"><i class="fas fa-check text-brand-gold mt-1"></i><span x-text="t[lang].q2"></span></li>
+                <li class="flex items-start gap-3"><i class="fas fa-check text-brand-gold mt-1"></i><span x-text="t[lang].q3"></span></li>
+            </ul>
+        </div>
+        <div class="island-card p-8 md:p-10 bg-brand-emerald text-white lg:scale-105 shadow-2xl z-10 border-none relative overflow-hidden group" data-aos="fade-up" data-aos-delay="100">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-brand-gold/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+            <div class="w-12 h-12 md:w-14 md:h-14 bg-white/10 rounded-full flex items-center justify-center mb-6 md:mb-8 text-brand-gold text-xl md:text-2xl"><i class="fas fa-chart-line"></i></div>
+            <h3 class="text-xl font-black mb-6" x-text="t[lang].impactH"></h3>
+            <div class="space-y-6 md:space-y-8 relative z-10">
+                <div>
+                    <span class="text-4xl md:text-5xl font-black text-brand-gold block mb-1 md:mb-2">+5000</span>
+                    <p class="opacity-70 uppercase text-[9px] md:text-[10px] tracking-widest" x-text="t[lang].stat2"></p>
+                </div>
+                <div>
+                    <span class="text-4xl md:text-5xl font-black text-brand-gold block mb-1 md:mb-2">+700</span>
+                    <p class="opacity-70 uppercase text-[9px] md:text-[10px] tracking-widest" x-text="t[lang].stat3"></p>
+                </div>
+            </div>
+        </div>
+        <div class="island-card p-8 md:p-10 hover:-translate-y-2 transition duration-500" data-aos="fade-up" data-aos-delay="200">
+            <div class="w-12 h-12 md:w-14 md:h-14 bg-brand-gold/10 rounded-full flex items-center justify-center mb-6 md:mb-8 text-brand-gold text-xl md:text-2xl"><i class="fas fa-hospital"></i></div>
+            <h3 class="text-xl font-black mb-6" x-text="t[lang].clinicH"></h3>
+            <p class="opacity-70 text-sm leading-relaxed mb-8 font-medium" x-text="t[lang].clinicP"></p>
+            <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 bg-brand-emerald/5 border border-brand-emerald/10 rounded-lg text-[9px] font-bold uppercase tracking-wide">Dubai</span>
+                <span class="px-3 py-1 bg-brand-emerald/5 border border-brand-emerald/10 rounded-lg text-[9px] font-bold uppercase tracking-wide">Cairo</span>
+                <span class="px-3 py-1 bg-brand-emerald/5 border border-brand-emerald/10 rounded-lg text-[9px] font-bold uppercase tracking-wide">Online</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="pillars" class="py-20 md:py-32 bg-brand-emerald text-white rounded-[40px] md:rounded-[60px] mx-2 md:mx-8 overflow-hidden relative">
+    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 30px 30px;"></div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-12 md:mb-20" data-aos="fade-down">
+            <h2 class="text-4xl md:text-7xl font-black mb-4">
+                <span x-text="t[lang].pillarH1"></span>
+            </h2>
+            <p class="text-brand-gold text-xl md:text-2xl font-serif italic" x-text="t[lang].pillarH2"></p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            <template x-for="(p, i) in t[lang].pillarList">
+                <div class="bg-white/5 p-6 md:p-8 rounded-2xl border border-white/5 hover:border-brand-gold/50 transition duration-300 group hover:bg-white/10" data-aos="fade-up" :data-aos-delay="i*50">
+                    <span class="text-brand-gold/30 group-hover:text-brand-gold font-black text-3xl md:text-4xl block mb-4 transition" x-text="'0'+(i+1)"></span>
+                    <h5 class="font-bold text-base md:text-lg leading-tight" x-text="p"></h5>
+                </div>
+            </template>
+        </div>
+    </div>
+</section>
+
+<section id="library" class="py-20 md:py-32 px-6">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16 md:mb-24" data-aos="fade-up">
+            <h2 class="text-4xl md:text-6xl font-black mb-4 italic uppercase tracking-tighter" x-text="t[lang].booksHeader"></h2>
+            <p class="text-brand-gold font-black tracking-[0.2em] md:tracking-[0.4em] uppercase text-[10px] md:text-xs" x-text="t[lang].booksSub"></p>
+        </div>
+
+        <div class="space-y-20 md:space-y-24">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="book-container flex justify-center lg:justify-end" data-aos="fade-right" @click="activeBook = 1">
+                    <img src="https://lh3.googleusercontent.com/d/1WfkZgS-pGYIQpXmSkbzcOOY_laD6LMg8" 
+                         class="book-3d rounded-r-2xl border-l-[8px] md:border-l-[12px] border-brand-gold shadow-2xl"
+                         alt="Emanuela 1 Cover">
+                </div>
+                <div class="text-center lg:text-start" data-aos="fade-left">
+                    <h3 class="text-3xl md:text-4xl font-black mb-2" x-text="lang === 'ar' ? 'إيمانويلا 1' : 'Emanuela 1'"></h3>
+                    <p class="text-brand-gold font-serif italic text-lg md:text-xl mb-6" x-text="lang === 'ar' ? 'Art of Living طريق الحياة' : 'Art of Living - Path of Life'"></p>
+                    <p class="opacity-70 leading-relaxed mb-8 max-w-md mx-auto lg:mx-0 text-sm md:text-base" x-text="t[lang].b1ShortDesc"></p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <button @click="activeBook = 1" class="px-8 py-3 rounded-full border-2 border-brand-dark dark:border-white font-bold hover:bg-brand-dark hover:text-white dark:hover:bg-white dark:hover:text-brand-dark transition text-sm" x-text="t[lang].btnReadMore"></button>
+                        <a href="https://wa.me/201008472837" class="px-8 py-3 rounded-full bg-brand-gold text-brand-dark font-bold hover:shadow-lg hover:scale-105 transition text-sm" x-text="t[lang].btnOrder"></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="book-container flex justify-center lg:justify-end lg:order-1" data-aos="fade-right" @click="activeBook = 2">
+                    <img src="https://lh3.googleusercontent.com/d/1tSwi2bjv8wDL2kiJeyUZi2yGezHK9mag" 
+                         class="book-3d rounded-r-2xl border-l-[8px] md:border-l-[12px] border-brand-emerald shadow-2xl"
+                         alt="Emanuela 2 Cover">
+                </div>
+                <div class="text-center lg:text-start lg:order-2" data-aos="fade-left">
+                    <h3 class="text-3xl md:text-4xl font-black mb-2" x-text="lang === 'ar' ? 'إيمانويلا 2' : 'Emanuela 2'"></h3>
+                    <p class="text-brand-gold font-serif italic text-lg md:text-xl mb-6" x-text="lang === 'ar' ? 'Art of Living معنى الحياة' : 'Art of Living - Meaning of Life'"></p>
+                    <p class="opacity-70 leading-relaxed mb-8 max-w-md mx-auto lg:mx-0 text-sm md:text-base" x-text="t[lang].b2ShortDesc"></p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <button @click="activeBook = 2" class="px-8 py-3 rounded-full border-2 border-brand-dark dark:border-white font-bold hover:bg-brand-dark hover:text-white dark:hover:bg-white dark:hover:text-brand-dark transition text-sm" x-text="t[lang].btnReadMore"></button>
+                        <a href="https://wa.me/201008472837" class="px-8 py-3 rounded-full bg-brand-gold text-brand-dark font-bold hover:shadow-lg hover:scale-105 transition text-sm" x-text="t[lang].btnOrder"></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="programs" class="py-20 md:py-32 px-6 bg-off-white dark:bg-brand-emerald/10">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 md:mb-24" data-aos="fade-up">
+            <h2 class="text-4xl md:text-6xl font-black mb-4 italic uppercase tracking-tighter" x-text="t[lang].navPrograms"></h2>
+            <p class="text-brand-gold font-black tracking-[0.2em] md:tracking-[0.4em] uppercase text-[10px] md:text-xs" x-text="t[lang].programsSub"></p>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-8 md:gap-10">
+            <div class="island-card p-6 md:p-10 hover:border-brand-gold transition duration-500 group flex flex-col" data-aos="fade-up">
+                <div class="flex justify-between items-start mb-6">
+                    <span class="text-brand-gold font-black text-4xl md:text-5xl italic opacity-50">01</span>
+                    <span class="bg-brand-gold text-brand-dark text-[9px] md:text-[10px] font-bold px-3 py-1 rounded-full uppercase" x-text="t[lang].prog1Tag"></span>
+                </div>
+                <h3 class="text-xl md:text-2xl font-black mb-4" x-text="t[lang].prog1Title"></h3>
+                <p class="opacity-70 leading-relaxed text-sm mb-8" x-text="t[lang].prog1Desc"></p>
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <template x-for="topic in t[lang].prog1Topics">
+                        <div class="p-2 md:p-3 rounded-lg border border-brand-gold/20 bg-brand-gold/5 text-[10px] md:text-xs font-bold text-center flex items-center justify-center h-12">
+                            <span x-text="topic"></span>
+                        </div>
+                    </template>
+                </div>
+                <div class="mt-auto pt-6 border-t border-brand-gold/10">
+                    <a href="https://wa.me/201008472837" class="w-full block text-center bg-brand-dark text-white py-4 rounded-xl font-bold hover:bg-brand-gold hover:text-brand-dark transition" x-text="t[lang].btnJoin"></a>
+                </div>
+            </div>
+            <div class="island-card p-6 md:p-10 hover:border-brand-gold transition duration-500 group flex flex-col" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex justify-between items-start mb-6">
+                    <span class="text-brand-gold font-black text-4xl md:text-5xl italic opacity-50">02</span>
+                    <span class="bg-brand-emerald text-white text-[9px] md:text-[10px] font-bold px-3 py-1 rounded-full uppercase" x-text="t[lang].prog2Tag"></span>
+                </div>
+                <h3 class="text-xl md:text-2xl font-black mb-4" x-text="t[lang].prog2Title"></h3>
+                <p class="opacity-70 leading-relaxed text-sm mb-8" x-text="t[lang].prog2Desc"></p>
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <template x-for="topic in t[lang].prog2Topics">
+                        <div class="p-2 md:p-3 rounded-lg border border-brand-emerald/20 bg-brand-emerald/5 dark:bg-brand-emerald/30 text-[10px] md:text-xs font-bold text-center flex items-center justify-center h-12">
+                            <span x-text="topic"></span>
+                        </div>
+                    </template>
+                </div>
+                <div class="mt-auto pt-6 border-t border-brand-gold/10">
+                    <a href="https://wa.me/201008472837" class="w-full block text-center bg-brand-dark text-white py-4 rounded-xl font-bold hover:bg-brand-gold hover:text-brand-dark transition" x-text="t[lang].btnJoin"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="py-16 md:py-24 bg-brand-emerald text-white text-center rounded-t-[40px] md:rounded-t-[50px] mt-20">
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="text-3xl md:text-5xl font-black playfair italic mb-10 tracking-tighter">DR. EBRAM FAWZY</h2>
+        <div class="flex justify-center gap-4 md:gap-6 mb-12 md:mb-16">
+            <a href="https://facebook.com/Dr.EBRAM.FAWZY" class="w-12 h-12 md:w-14 md:h-14 rounded-full border border-white/10 flex items-center justify-center text-lg md:text-xl hover:bg-brand-gold hover:text-brand-dark transition hover:-translate-y-1"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://instagram.com/dr_ebram_fawzy" class="w-12 h-12 md:w-14 md:h-14 rounded-full border border-white/10 flex items-center justify-center text-lg md:text-xl hover:bg-brand-gold hover:text-brand-dark transition hover:-translate-y-1"><i class="fab fa-instagram"></i></a>
+            <a href="https://wa.me/201008472837" class="w-12 h-12 md:w-14 md:h-14 rounded-full border border-white/10 flex items-center justify-center text-lg md:text-xl hover:bg-brand-gold hover:text-brand-dark transition hover:-translate-y-1"><i class="fab fa-whatsapp"></i></a>
+        </div>
+        <p class="text-brand-gold font-black uppercase tracking-[0.3em] md:tracking-[0.5em] text-[10px] opacity-50">Art of Living Project</p>
+    </div>
+</footer>
+
+<div x-show="activeBook !== null" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-brand-dark/95 backdrop-blur-xl" @click="activeBook = null"></div>
+    <div class="island-card max-w-2xl w-full p-6 md:p-12 relative z-10 overflow-y-auto max-h-[90vh]">
+        <button @click="activeBook = null" class="absolute top-4 left-4 md:top-6 md:left-6 text-xl hover:text-brand-gold transition"><i class="fas fa-times"></i></button>
+        <div class="text-center">
+            <span class="text-brand-gold font-black uppercase tracking-widest text-[9px] md:text-[10px]" x-text="t[lang].bookDetailLabel"></span>
+            <h3 class="text-2xl md:text-3xl font-black mt-4 mb-6 italic" x-text="activeBook === 1 ? t[lang].b1Title : t[lang].b2Title"></h3>
+            <div class="h-0.5 w-12 md:w-16 bg-brand-gold mx-auto mb-8"></div>
+            <p class="text-base md:text-lg leading-loose opacity-80 mb-10 text-justify px-2" x-text="activeBook === 1 ? t[lang].b1LongDesc : t[lang].b2LongDesc"></p>
+            <a href="https://wa.me/201008472837" class="inline-block bg-brand-gold text-brand-dark px-10 md:px-12 py-3 md:py-4 rounded-full font-bold hover:scale-105 transition shadow-xl text-sm" x-text="t[lang].btnBookOrder"></a>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+function webApp() {
+    return {
+        lang: localStorage.getItem('userLang') || 'ar',
+        darkMode: localStorage.getItem('userTheme') === 'dark',
+        activeBook: null,
+        mobileMenu: false, // Added for mobile responsiveness
+        init() {
+            AOS.init({ duration: 1000, once: false, offset: 50 });
+            window.addEventListener('scroll', () => {
+                let winScroll = document.documentElement.scrollTop;
+                let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                document.getElementById("scrollBar").style.width = (winScroll / height) * 100 + "%";
+            });
+        },
+        toggleTheme() {
+            this.darkMode = !this.darkMode;
+            localStorage.setItem('userTheme', this.darkMode ? 'dark' : 'light');
+        },
+        toggleLang() {
+            this.lang = this.lang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('userLang', this.lang);
+        },
+        t: {
+            ar: {
+                navPath: "المسار", navPillars: "مهارات DBT", navLibrary: "المكتبة", navPrograms: "البرامج",
+                heroLabel: "أخصائي الطب النفسي والأعصاب",
+                heroTitle1: "نصمم لك", heroTitle2: "حياة تستحق أن تُعاش.",
+                heroBio: "من طب عين شمس إلى قلب دبي.. نساعد الأبطال الحقيقيين على تحويل المعاناة إلى رحلة للنمو من خلال دمج الطب النفسي بفن الوجود.",
+                btnConnect: "حجز استشارة عاجلة", stat1: "أكثر من 10 سنوات خبرة",
+                academicH: "المؤهلات العلمية",
+                q1: "دبلوم الطب النفسي والأعصاب (2009)", q2: "دبلوم إدارة الجودة الصحية - AUC", q3: "مدرب محترف DBT منذ 2017",
+                impactH: "الأثر النفسي", stat2: "جلسة علاجية ناجحة", stat3: "متخصص تم تدريبهم",
+                clinicH: "الممارسة الإكلينيكية", clinicP: "شريك ومؤسس في مركز مسار دبي ومؤسس عيادة EMI الرقمية العالمية.",
+                pillarH1: "مهارات العلاج الجدلي السلوكي", pillarH2: "DBT",
+                pillarList: ["الوعي الآني", "تنظيم المشاعر", "تحمل الضغوط", "فعالية العلاقات", "المعنى والهدف", "الصلابة العصبية", "التعاطف مع الذات"],
+                booksHeader: "سلسلة إيمانويلا", booksSub: "مكتبة للروح والتعافي",
+                bookDetailLabel: "عن الكتاب", btnReadMore: "تفاصيل أكثر", btnOrder: "اطلب نسختك",
+                b1ShortDesc: "دليل شامل لاكتشاف الذات وفهم الدوافع النفسية العميقة. يحتوي على تمارين عملية.",
+                b2ShortDesc: "فلسفة الوجود وبناء المرونة النفسية من خلال مشروع Art of Living. خطوات للتصالح مع الماضي.",
+                b1Title: "إيمانويلا 1: Art of Living طريق الحياة",
+                b1LongDesc: "الكتاب الأول 'إيمانويلا 1 – Art of Living طريق الحياة' هو دليل شامل لاكتشاف الذات وفهم الدوافع النفسية العميقة. يحتوي على تمارين عملية، خطوات للتأمل، وطرق لإعادة التواصل مع المشاعر والذات.",
+                b2Title: "إيمانويلا 2: Art of Living معنى الحياة",
+                b2LongDesc: "الكتاب الثاني 'إيمانويلا 2 – Art of Living معنى الحياة' يتعمق في فلسفة الوجود وبناء المرونة النفسية العميقة. يناقش كيفية تحديد الهدف والمعنى ضمن رؤية مشروع Art of Living.",
+                btnBookOrder: "اطلب نسختك الآن",
+                programsSub: "رحلات علاجية متكاملة", btnJoin: "انضم للبرنامج",
+                prog1Title: "Art of Living طريق الحياة", prog1Tag: "يحتوي الكتاب الأول",
+                prog1Desc: "رحلة لاكتشاف الذات والوعي، التعامل مع الألم، والامتنان.",
+                prog1Topics: ["اكتشاف الذات", "الوعي", "تنظيم المشاعر", "التعامل مع الألم", "الامتنان", "كتابة اليوميات"],
+                prog2Title: "Art of Living معنى الحياة", prog2Tag: "يحتوي الكتاب الثاني",
+                prog2Desc: "رحلة وجودية للتعامل مع العلاقات، رسالة الحياة، والأسرة.",
+                prog2Topics: ["العلاقات", "الحب", "السوشيال ميديا", "رسالة الحياة", "عيد الذكريات", "بناء الأسرة", "المرونة"],
+                faqTitle: "أسئلة شائعة",
+                faqs: [
+                    {q: "كيف تتم الجلسات أونلاين؟", a: "نستخدم منصات مشفرة وآمنة تماماً تضمن خصوصيتك الكاملة."},
+                    {q: "ما الفرق بين إيمانويلا 1 و 2؟", a: "الجزء الأول يركز على طريق اكتشاف الذات، بينما الثاني يركز على معنى الوجود في مشروع Art of Living."}
+                ]
+            },
+            en: {
+                navPath: "The Path", navPillars: "DBT Skills", navLibrary: "Library", navPrograms: "Programs",
+                heroLabel: "Specialist Psychiatrist",
+                heroTitle1: "We Design a", heroTitle2: "Life Worth Living.",
+                heroBio: "From Ain Shams to Dubai.. helping 'Real Heroes' transform suffering into growth by merging psychiatry with the art of existence.",
+                btnConnect: "Book Urgent Consultation", stat1: "10+ Years of Expertise",
+                academicH: "Academic Credentials",
+                q1: "Neuropsychiatry Diploma (2009)", q2: "TQM Healthcare Diploma - AUC", q3: "Certified DBT Trainer since 2017",
+                impactH: "Clinical Impact", stat2: "Successful Sessions", stat3: "Specialists Trained",
+                clinicH: "Practice", clinicP: "Co-founder of Massar Dubai & Founder of EMI Digital Clinic.",
+                pillarH1: "DBT Skills", pillarH2: "DBT",
+                pillarList: ["Mindfulness", "Emotion Regulation", "Distress Tolerance", "Interpersonal Effectiveness", "Meaning & Purpose", "Neuro-Resilience", "Self-Compassion"],
+                booksHeader: "Emmanuel Series", booksSub: "A Library for the Soul",
+                bookDetailLabel: "About the Book", btnReadMore: "Details", btnOrder: "Order Now",
+                b1ShortDesc: "A comprehensive guide to self-discovery and understanding deep psychological motives.",
+                b2ShortDesc: "Existential philosophy and building resilience within the Art of Living project framework.",
+                b1Title: "Emanuela 1: Art of Living - Path of Life",
+                b1LongDesc: "Book One 'Emanuela 1 – Art of Living' is a comprehensive guide to self-discovery and understanding deep psychological motives.",
+                b2Title: "Emanuela 2: Art of Living - Meaning of Life",
+                b2LongDesc: "Book Two 'Emanuela 2 – Art of Living' delves into existential philosophy and building deep psychological resilience.",
+                btnBookOrder: "Order Your Copy",
+                programsSub: "Integrated Therapeutic Journeys", btnJoin: "Join Program",
+                prog1Title: "Art of Living - Path of Life", prog1Tag: "Contains Book 1",
+                prog1Desc: "A journey of self-discovery, awareness, pain management, and gratitude.",
+                prog1Topics: ["Self Discovery", "Awareness", "Emotion Reg.", "Pain Mgmt", "Gratitude", "Journaling"],
+                prog2Title: "Art of Living - Meaning of Life", prog2Tag: "Contains Book 2",
+                prog2Desc: "Existential journey covering relationships, life mission, and family.",
+                prog2Topics: ["Relationships", "Love", "Social Media", "Life Mission", "Memories", "Family Building", "Resilience"],
+                faqTitle: "Common Questions",
+                faqs: [
+                    {q: "How do online sessions work?", a: "We use fully encrypted and secure platforms ensuring total privacy."},
+                    {q: "What is the difference between Part 1 & 2?", a: "Part 1 focuses on the path of discovery; Part 2 focuses on existential meaning."}
+                ]
+            }
+        }
+    }
+}
+</script>
+</body>
+</html>
